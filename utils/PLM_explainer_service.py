@@ -485,8 +485,23 @@ def predict_explain(
     filtered = _filter_explanations_by_confidence(explanations, confidence_threshold)
     results["explanations"] = filtered
     results["num_predicted_codes"] = len(filtered)
-
-    description_dict = load_description_dict()
+    
+    # Determine ICD version from model path
+    model_path_lower = str(model).lower()
+    if "icd10" in model_path_lower:
+        description_path = "data/code_descriptions/icd10.json"
+    elif "icd9" in model_path_lower:
+        description_path = "data/code_descriptions/icd9.json"
+    else:
+        # Default fallback to original path if version cannot be determined
+        description_path = "data/code_descriptions/icd9.json"
+        logger.warning(
+            "Could not determine ICD version from model path '%s'. "
+            "Using icd9.json.",
+            model
+        )
+    
+    description_dict = load_description_dict(description_path)
     icd_codes = _build_icd_response(filtered, description_dict)
 
     formatted_results = {
