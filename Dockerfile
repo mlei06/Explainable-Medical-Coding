@@ -21,6 +21,8 @@ RUN mkdir -p models
 # Download models (optional - can be skipped if only using LLM)
 # Models are large (~1-5GB), so this step can take several minutes
 # Set BUILD_MODELS=false to skip model downloads
+# replace the gdown id with 15ePOrJPS12TbxqRdKmNKH0igZ8k4Mk3k for a lighter build(only 2 icd models compared to 4)
+# keep the gdown id as 1ilNUITkGlGYWj4a_ZOaWbkOx2io6aPAq for full models (4 icd models and 1 cpt model)
 ARG BUILD_MODELS=true
 RUN if [ "$BUILD_MODELS" = "true" ]; then \
     echo "Downloading models..." && \
@@ -29,7 +31,7 @@ RUN if [ "$BUILD_MODELS" = "true" ]; then \
     rm models/RoBERTa-base-PM-M3-Voc-hf.tar.gz && \
     mv models/RoBERTa-base-PM-M3-Voc/RoBERTa-base-PM-M3-Voc-hf models/roberta-base-pm-m3-voc-hf && \
     rm -rf models/RoBERTa-base-PM-M3-Voc && \
-    gdown --id 1ilNUITkGlGYWj4a_ZOaWbkOx2io6aPAq -O models/temp.tar.gz && \
+    gdown --id 15ePOrJPS12TbxqRdKmNKH0igZ8k4Mk3k -O models/temp.tar.gz && \
     tar -xzf models/temp.tar.gz -C models && \
     rm models/temp.tar.gz && \
     echo "Models downloaded successfully"; \

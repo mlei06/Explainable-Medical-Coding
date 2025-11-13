@@ -4,7 +4,7 @@
 // Import core modules
 import { LLM_MODELS, highlightClasses, CODE_SEARCH_DEBOUNCE_MS, QUOTE_TRIM_REGEX, TRAILING_PUNCT_REGEX } from './constants.js';
 import { state, codeSearchTimers } from './state.js';
-import { elements, submitButtonDefaultText, submitCodesButtonDefaultText, placeholderText } from './elements.js';
+import { elements, submitButtonDefaultText, submitCodesButtonDefaultText, deidentifyButtonDefaultText, placeholderText } from './elements.js';
 import { setStatus, toggleSection, formatProbability, normalizeNote, populateSelect, filterModelsByICDVersion, sanitizeFolderName } from './utils.js';
 
 // Import code search module
@@ -422,6 +422,18 @@ function setProcessing(isProcessing, target = "predict") {
             elements.submitBtn.textContent = submitButtonDefaultText;
         } else {
             elements.submitBtn.disabled = true;
+        }
+    }
+
+    if (elements.deidentifyBtn) {
+        if (target === "deidentify") {
+            elements.deidentifyBtn.disabled = isProcessing;
+            elements.deidentifyBtn.textContent = isProcessing ? "De-identifying..." : deidentifyButtonDefaultText;
+        } else if (!isProcessing) {
+            elements.deidentifyBtn.disabled = false;
+            elements.deidentifyBtn.textContent = deidentifyButtonDefaultText;
+        } else {
+            elements.deidentifyBtn.disabled = true;
         }
     }
 
@@ -898,6 +910,47 @@ function updateNoteWithUI(text) {
     displayNoteFilename();
     // Update UI based on page mode (handles drop zone, editor, and note display visibility)
     updatePageModeUI();
+}
+
+async function deidentifyCurrentNote() {
+    const rawNote = elements.noteInput.value;
+    const normalizedNote = normalizeNote(rawNote);
+
+    if (!normalizedNote.trim()) {
+        setStatus("Enter a clinical note before running de-identification.", "error");
+        return;
+    }
+
+    try {
+        setStatus("De-identifying note...", "loading");
+        setProcessing(true, "deidentify");
+
+        const response = await fetch("/deidentify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ note: normalizedNote }),
+        });
+
+        if (!response.ok) {
+            throw new Error(`Request failed with status ${response.status}`);
+        }
+
+        const data = await response.json();
+        const deidentifiedNote = typeof data.deidentified_note === "string" ? data.deidentified_note : null;
+
+        if (!deidentifiedNote) {
+            throw new Error("Server did not return de-identified text.");
+        }
+
+        updateNoteWithUI(deidentifiedNote);
+        setStatus("Note de-identified. You can now run predictions on this text.", "success");
+    } catch (error) {
+        console.error("Failed to de-identify note:", error);
+        const message = error?.message || "Failed to de-identify note.";
+        setStatus(message, "error");
+    } finally {
+        setProcessing(false, "deidentify");
+    }
 }
 
 function readFile(file) {
@@ -1853,6 +1906,10 @@ function initEvents() {
     elements.noteInput.addEventListener("input", (event) => {
         updateNote(event.target.value);
     });
+
+    if (elements.deidentifyBtn) {
+        elements.deidentifyBtn.addEventListener("click", deidentifyCurrentNote);
+    }
 
     elements.dropZone.addEventListener("click", () => elements.fileInput.click());
     elements.dropZone.addEventListener("dragover", handleDragOver);

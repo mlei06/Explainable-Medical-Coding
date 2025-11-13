@@ -199,6 +199,11 @@ async def predict_llm(request: Request):
     return await _proxy_request("POST", "predict-explain-llm", request, include_body=True)
 
 
+@app.post("/deidentify")
+async def deidentify(request: Request):
+    return await _proxy_request("POST", "deidentify", request, include_body=True)
+
+
 @app.get("/description.json")
 async def proxy_description(request: Request):
     return await _proxy_request("GET", "description.json", request)

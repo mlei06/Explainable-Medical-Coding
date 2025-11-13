@@ -55,6 +55,12 @@
                     <div class="note-editor">
                         <label for="noteInput">Clinical Note</label>
                         <textarea id="noteInput" placeholder="Paste or type clinical note here..."></textarea>
+                        <div class="note-editor-actions">
+                            <button id="deidentifyBtn" type="button" class="secondary-btn">
+                                De-identify text
+                            </button>
+                            <p class="note-hint">local models were trained on de-identified data.</p>
+                        </div>
                     </div>
                 </div>
                 <div class="note-display-container hidden" id="noteDisplayContainer">
@@ -269,5 +275,4 @@
     <script type="module" src="/ui/js/app.js?v=20241220-5"></script>
 </body>
 </html>
-
 

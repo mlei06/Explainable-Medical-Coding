@@ -8,6 +8,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from utils.PLM_explainer_service import EXPLAIN_METHODS, predict_explain as run_prediction
+from utils.deidentifier import DeidentificationError, deidentify_note
 from utils.llm_explainer import LLMGenerationError, predict_codes_with_llm
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -68,6 +69,14 @@ class LlmPredictRequest(BaseModel):
 
     model_config = ConfigDict(populate_by_name=True)
 
+
+class DeidentifyRequest(BaseModel):
+    note: str = Field(..., description="Clinical note to de-identify")
+    model: Optional[str] = Field(
+        default=None,
+        description="Optional override for the LLM model handling de-identification",
+    )
+
 logger = logging.getLogger(__name__)
 
 BLACKLISTED_MODELS = {"roberta-base-pm-m3-voc-hf", "README.md", "cpt"}
@@ -95,7 +104,17 @@ def discover_models() -> List[str]:
         rel_path = Path("models") / path.relative_to(models_root)
         discovered.add(rel_path.as_posix())
 
-    return sorted(discovered)
+    sorted_discovered = sorted(discovered)
+
+    # Ensure supervised/public variants show up first for UI defaults
+    for idx, name in enumerate(sorted_discovered):
+        lowered = name.lower()
+        if "supervised" in lowered or "public" in lowered:
+            if idx != 0:
+                sorted_discovered[0], sorted_discovered[idx] = sorted_discovered[idx], sorted_discovered[0]
+            break
+
+    return sorted_discovered
 
 @app.post("/predict-explain")
 def predict_explain(body: PredictRequest):
@@ -170,6 +189,19 @@ def health_check():
         "roberta_found": roberta_found,
         "default_model": default_model,
     }
+
+
+@app.post("/deidentify")
+def deidentify(body: DeidentifyRequest):
+    """De-identify a clinical note using the configured LLM."""
+    try:
+        deidentified = deidentify_note(note=body.note, model_name=body.model)
+    except DeidentificationError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except Exception as exc:  # pragma: no cover - safeguarding unexpected errors
+        logger.exception("Unexpected error during de-identification")
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    return {"deidentified_note": deidentified}
 
 
 if __name__ == "__main__":

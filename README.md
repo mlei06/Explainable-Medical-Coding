@@ -66,7 +66,7 @@ An evaluation and inference toolkit for explainable medical code prediction, com
    **Note**: Model downloads are optional. The system will work with LLM-based prediction without these models. However, PLM-based prediction requires the models to be downloaded.
 6. **Download Testing data** (only required if you want to evaluate on mimic data with eval.py)
    gdown --id 1xqC10tyviXuU3iLVIjp7oH01RrimHW2- -O data/mimic_data/data.tar.gz
-   tar -xvzf data/data.tar.gz -C data/mimic_data
+   tar -xvzf data/mimic_data/data.tar.gz -C data/mimic_data
    rm data/mimic_data/data.tar.gz
 
 ## Usage
@@ -126,7 +126,7 @@ docker-compose up -d --build
 BUILD_MODELS=false docker-compose build
 docker-compose up -d
 ```
-
+**Note**: If BUILD_MODELS=true it will download 4 icd models and 1 cpt model and roberta, for a lighter build replace the gdown id in the Dockerfile with 15ePOrJPS12TbxqRdKmNKH0igZ8k4Mk3k
 ### Deploying Without Docker Compose
 
 For deployment platforms that don't support docker-compose, you can deploy the services separately:
@@ -152,18 +152,35 @@ docker run -d \
 ```bash
 # Build UI image
 docker build -f demo-ui/Dockerfile -t explainable-coding-ui .
+```
 
-# Run UI service with UPSTREAM_API_BASE pointing to your API
+**Local Docker Desktop**  
+Use the host gateway to reach the API that you published on `localhost:8084`:
+
+```bash
+# Run UI service
 docker run -d \
   --name explainable-coding-ui \
   -p 8090:8090 \
-  -e UPSTREAM_API_BASE=http://localhost:8084 \
+  -e UPSTREAM_API_BASE=http://host.docker.internal:8084 \
   explainable-coding-ui
 ```
+
+**Production deployment**  
+When the API lives behind a public URL (or another internal endpoint), configure the UI with that URL:
+
+```bash
+docker run -d \
+  --name explainable-coding-ui \
+  -p 8090:8090 \
+  -e UPSTREAM_API_BASE=https://your-api-service.com \
+  explainable-coding-ui
+```
+
 **Critical**: You **must** set the `UPSTREAM_API_BASE` environment variable to your API service URL. The UI service needs this to proxy requests to the API.
 
 **For Production Deployment:**
-- Replace `http://localhost:8084` with your actual API service URL (e.g., `https://your-api-service.com`)
+- Replace the sample `UPSTREAM_API_BASE` value with your actual API service URL (e.g., `https://your-api-service.com`)
 - Set `UPSTREAM_API_BASE` as an environment variable in your platform's dashboard
 - Use the full URL with protocol (https:// for production)
 
@@ -174,6 +191,7 @@ docker run -d \
 
 - `POST /predict-explain` - Predict codes using PLM models with explainability
 - `POST /predict-explain-llm` - Predict codes using LLM models
+- `POST /deidentify` - De-identify a clinical note using MIMIC-style placeholders
 
 ### Information Endpoints
 
@@ -216,4 +234,3 @@ See http://localhost:8084/docs for detailed API documentation.
 Models are stored in the `models/` directory. The system automatically discovers available models:
 - `roberta-base-pm-m3-voc-hf` - Base RoBERTa model (required for PLM prediction)
 - Additional models can be added to the `models/` directory
-

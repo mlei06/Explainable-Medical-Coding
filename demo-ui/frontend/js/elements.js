@@ -1,6 +1,7 @@
 // DOM element references
 export const elements = {
     noteInput: document.getElementById("noteInput"),
+    deidentifyBtn: document.getElementById("deidentifyBtn"),
     noteDisplay: document.getElementById("noteDisplay"),
     noteEditorContainer: document.getElementById("noteEditorContainer"),
     noteDisplayContainer: document.getElementById("noteDisplayContainer"),
@@ -79,5 +80,5 @@ export const elements = {
 
 export const submitButtonDefaultText = elements.submitBtn ? elements.submitBtn.textContent : "Submit";
 export const submitCodesButtonDefaultText = elements.submitCodesBtn ? elements.submitCodesBtn.textContent : "Submit Codes";
+export const deidentifyButtonDefaultText = elements.deidentifyBtn ? elements.deidentifyBtn.textContent : "De-identify text";
 export const placeholderText = "Paste or type clinical note here...";
-
