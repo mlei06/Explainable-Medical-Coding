@@ -18,9 +18,6 @@ An evaluation and inference toolkit for explainable medical code prediction, com
 ### Prerequisites
 
 - Python 3.11+
-- pip
-- wget (for downloading models)
-- gdown (for downloading models from Google Drive)
 
 ### Installation
 
