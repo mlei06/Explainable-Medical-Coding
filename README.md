@@ -135,7 +135,7 @@ docker run -d \
   --name explainable-coding-api \
   -p 8084:8084 \
   --env-file .env \
-  michaeldockerlei/explainable-coding-hub:latest
+  michaeldockerlei/explainable-coding-api:latest
 
 # UI service (pre-built)
 docker run -d \
