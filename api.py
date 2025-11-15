@@ -45,10 +45,11 @@ else:
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],     
+    allow_origins=["*"],
+    allow_origin_regex=".*",
     allow_credentials=False,
-    allow_methods=["*"],      
-    allow_headers=["*"],      
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 class PredictRequest(BaseModel):
     note: str
@@ -113,14 +114,6 @@ def discover_models() -> List[str]:
         discovered.add(rel_path.as_posix())
 
     sorted_discovered = sorted(discovered)
-
-    # Ensure supervised/public variants show up first for UI defaults
-    for idx, name in enumerate(sorted_discovered):
-        lowered = name.lower()
-        if "supervised" in lowered or "public" in lowered:
-            if idx != 0:
-                sorted_discovered[0], sorted_discovered[idx] = sorted_discovered[idx], sorted_discovered[0]
-            break
 
     return sorted_discovered
 

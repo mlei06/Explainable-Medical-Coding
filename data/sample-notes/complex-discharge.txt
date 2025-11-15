@@ -1,8 +1,16 @@
+Patient: Evelyn Harris
+MRN: 00193278    DOB: 09/14/1956
+Address: 441 Brookline Avenue, Apartment 5B, Boston, MA 02215
+Primary Care: Dr. Nathan Weiss, MD
+Admitting Service: Heart Failure Team, Brigham Medical Center
+Date of Admission: 02/02/2024
+Date of Discharge: 02/08/2024
+
 Chief Complaint:
 Progressive dyspnea on exertion, lower extremity swelling, and fatigue over two weeks.
 
 History of Present Illness:
-The patient is a 68-year-old female with a history significant for chronic systolic heart failure (EF 30%), permanent atrial fibrillation on apixaban, chronic kidney disease stage 3b, type 2 diabetes mellitus, COPD, and hyperlipidemia. She presented to the emergency department with worsening shortness of breath, orthopnea, and 10-pound weight gain over two weeks. She denied fever or chest pain but admitted to increased salt intake and missed doses of her loop diuretic due to nausea.
+Ms. Harris is a 68-year-old female with chronic systolic heart failure (EF 30%), permanent atrial fibrillation on apixaban, CKD stage 3b, type 2 diabetes, COPD, and hyperlipidemia. She presented after worsening shortness of breath, orthopnea, and 10-pound weight gain. She denied fever or chest pain but admitted to increased salt intake and missed doses of torsemide because she was visiting her daughter at 112 Appleton Street in Worcester.
 
 Emergency Department Course:
 - Vitals: BP 156/92, HR 108 (irregular), RR 24, SpO2 90% on room air, afebrile.
@@ -39,10 +47,10 @@ Discharge Medications (changes bold):
 - Omeprazole 20 mg PO daily
 
 Discharge Disposition:
-Home with visiting nurse services for daily weights, medication reconciliation, and reinforcement of diet/fluid restrictions. Provided digital scale and instructed to log weights and symptoms using patient portal.
+Home with visiting nurse services for daily weights, medication reconciliation, and reinforcement of diet/fluid restrictions. Provided digital scale and instructed to log weights and symptoms using patient portal. Transportation home arranged with daughter, Alicia Harris, 617-555-2870.
 
 Follow-Up:
-- Cardiology clinic within 7 days
-- Primary care in 10 days for renal function labs and diabetes management
-- Heart failure education class scheduled for next month
+- Cardiology clinic within 7 days (Dr. Patel) at 75 Francis Street.
+- Primary care in 10 days for renal function labs and diabetes management.
+- Heart failure education class scheduled for next month.
 - Remote monitoring nurse to contact patient within 48 hours.

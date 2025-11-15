@@ -1,13 +1,20 @@
-Chief Complaint: Routine diabetes follow-up.
+Patient: Carla Nguyen
+MRN: 00674458    DOB: 01/05/1969
+Clinic: South Boston Primary Care
+Address on file: 22 Harbor Way, South Boston, MA 02127
+Visit Date: 04/11/2024
+
+Chief Complaint:
+Routine diabetes follow-up.
 
 History of Present Illness:
-A 55-year-old woman with longstanding type 2 diabetes mellitus presents for routine follow-up. She reports adherence to metformin 1000 mg BID and semaglutide weekly. Home glucose readings average 140-160 mg/dL. She denies hypoglycemic episodes. She reports tingling in both feet worsening over the past 3 months.
+Ms. Nguyen is a 55-year-old woman with longstanding type 2 diabetes. She reports adherence to metformin 1000 mg BID and semaglutide weekly, with home glucose readings averaging 140-160 mg/dL. She denies hypoglycemia. She reports tingling in both feet worsening over 3 months. She works as a teacher at Harborview Elementary and often skips midday snacks.
 
 Physical Exam:
-BP 132/78, BMI 31 kg/m. Sensation diminished to monofilament testing in bilateral feet. No foot ulcers or skin breakdown.
+BP 132/78, BMI 31 kg/m. Sensation diminished to monofilament testing in bilateral feet. No ulcers or skin breakdown. Feet inspected with RN Samuel Ortiz present.
 
 Labs:
-HbA1c 7.8% (prior 7.2%). Microalbumin/creatinine ratio 45 mg/g. LDL 118 mg/dL.
+HbA1c 7.8% (prior 7.2%). Microalbumin/creatinine ratio 45 mg/g. LDL 118 mg/dL. Labs drawn at the onsite Quest satellite in the same building.
 
 Assessment:
 - Type 2 diabetes mellitus with suboptimal control
@@ -16,6 +23,7 @@ Assessment:
 
 Plan:
 Intensify lifestyle interventions; increase semaglutide to 1 mg weekly.
-Initiate gabapentin 300 mg nightly for neuropathy.
+Initiate gabapentin 300 mg nightly for neuropathy; prescription sent to CVS 907 Summer Street.
 Start lisinopril 10 mg daily for renal protection.
-Refer to podiatry for regular foot care.
+Refer to podiatry (Dr. Lisa Monroe) for regular foot care.
+Schedule follow-up in 3 months and send glucose logs via patient portal.

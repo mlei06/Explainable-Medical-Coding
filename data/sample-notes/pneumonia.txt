@@ -1,17 +1,24 @@
-Chief Complaint: Fever, cough, and productive sputum.
+Patient: Sofia Alvarez
+MRN: 00229951    DOB: 07/18/1976
+Address: 15 Beacon Street, Unit 3, Somerville, MA 02143
+Employer: Cambridge City Hall (records clerk)
+Date/Time Seen: 05/03/2024 20:15 EDT
+
+Chief Complaint:
+Fever, cough, and productive sputum.
 
 History of Present Illness:
-A 47-year-old female with no significant past medical history presents with a 5-day history of fever, chills, and productive cough. She notes pleuritic chest pain on inspiration. She denies recent travel or known TB exposure.
+Ms. Alvarez is a 47-year-old female with no significant past medical history who presents with a 5-day history of fever, chills, and productive cough. She notes pleuritic right-sided chest pain on inspiration. She denies recent travel or known TB exposure. Her husband Miguel reports she has been missing work at Cambridge City Hall since Monday. She previously sought care at the urgent care on Highland Avenue but was not started on antibiotics.
 
 Physical Exam:
-Temp 101.8F, HR 108, RR 24, BP 118/72, SpO2 92% on room air. Auscultation reveals crackles at the right lower lung field.
+Temp 101.8 F, HR 108, RR 24, BP 118/72, SpO2 92% on room air. Auscultation reveals crackles at the right lower lung field. Exam performed in room 12A with RN Hannah Lee documenting.
 
 Diagnostics:
-CXR shows right lower lobe consolidation. WBC 15.6K with left shift. Procalcitonin elevated.
+CXR shows right lower lobe consolidation. WBC 15.6 K with left shift. Procalcitonin elevated. Rapid flu negative.
 
 Assessment:
 - Community acquired pneumonia (right lower lobe)
 - Hypoxia
 
 Plan:
-Admit for IV antibiotics (ceftriaxone + azithromycin), supplemental oxygen targeting SpO2 >94%, sputum and blood cultures, repeat CXR in 48 hours.
+Admit to medical floor bed 318 for IV antibiotics (ceftriaxone + azithromycin), supplemental oxygen targeting SpO2 >94%, sputum and blood cultures, repeat CXR in 48 hours. Update spouse Miguel Alvarez (617-555-4810) once admitted. Provide work excuse letter covering May 3 through May 7.

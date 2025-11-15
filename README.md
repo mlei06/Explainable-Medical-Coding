@@ -127,29 +127,35 @@ BUILD_MODELS=false docker-compose build
 docker-compose up -d
 ```
 **Note**: If BUILD_MODELS=true it will download 4 icd models and 1 cpt model and roberta, for a lighter build replace the gdown id in the Dockerfile with 15ePOrJPS12TbxqRdKmNKH0igZ8k4Mk3k
-### Deploying Without Docker Compose
 
-For deployment platforms that don't support docker-compose, you can deploy the services separately:
+### Use Pre-Built Images (Docker Hub)
 
-**Note**: Pre-built Docker images are available on Docker Hub:
-- `michaeldockerlei/explainable-coding-api`
-- `michaeldockerlei/explainable-coding-ui`
+You can skip local builds entirely by pulling the published images:
 
-You can pull and use these images directly, or build them locally as shown below.
-
-#### 1. Deploy API Service
-
-**Option A: Use pre-built image**
 ```bash
-# Pull and run pre-built API image
+# API service (pre-built)
 docker run -d \
   --name explainable-coding-api \
   -p 8084:8084 \
   --env-file .env \
-  michaeldockerlei/explainable-coding-api
+  michaeldockerlei/explainable-coding-hub:latest
+
+# UI service (pre-built)
+docker run -d \
+  --name explainable-coding-ui \
+  -p 8090:8090 \
+  -e UPSTREAM_API_BASE=http://host.docker.internal:8084 \
+  michaeldockerlei/explainable-coding-ui:latest
 ```
 
-**Option B: Build locally**
+For production deployments, change `UPSTREAM_API_BASE` to point at your API (e.g., `https://api.your-domain.com`). After pulling the images once, you can replace `latest` with any tagged release you publish.
+
+### Deploying Without Docker Compose
+
+For deployment platforms that don't support docker-compose, you can deploy the services separately.
+
+#### 1. Deploy API Service
+
 ```bash
 # Build API image
 docker build -t explainable-coding-api .
@@ -166,37 +172,9 @@ docker run -d \
 
 #### 2. Deploy UI Service
 
-**Option A: Use pre-built image**
-
-**Local Docker Desktop**  
-Use the host gateway to reach the API that you published on `localhost:8084`:
-
-```bash
-# Pull and run pre-built UI image
-docker run -d \
-  --name explainable-coding-ui \
-  -p 8090:8090 \
-  -e UPSTREAM_API_BASE=http://host.docker.internal:8084 \
-  michaeldockerlei/explainable-coding-ui
-```
-
-**Production deployment**  
-When the API lives behind a public URL (or another internal endpoint), configure the UI with that URL:
-
-```bash
-docker run -d \
-  --name explainable-coding-ui \
-  -p 8090:8090 \
-  -e UPSTREAM_API_BASE=https://your-api-service.com \
-  michaeldockerlei/explainable-coding-ui
-```
-
-**Option B: Build locally**
-
 ```bash
 # Build UI image
 docker build -f demo-ui/Dockerfile -t explainable-coding-ui .
-```
 
 **Local Docker Desktop**  
 Use the host gateway to reach the API that you published on `localhost:8084`:
