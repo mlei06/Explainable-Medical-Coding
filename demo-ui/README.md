@@ -8,7 +8,7 @@ models or exposing local paths to the browser.
 ## Modes & Capabilities
 
 ### Predict mode
-- Paste or upload a clinical note, optionally run the built-in **De-identify** action
+- Upload your own note or pick any of the shipped samples from `data/sample-notes/` via the in-app dropdown, then optionally run the built-in **De-identify** action
   to strip PHI in-place (uses the upstream `/deidentify` endpoint).
 - Choose between local PLM models and the OpenAI LLM path, including ICD-9/10 switching.
 - Review AI-suggested ICD/CPT codes with reasoning, probabilities, evidence spans,
@@ -60,5 +60,6 @@ The bridge exposes a stable set of routes that simply forward to the upstream AP
 Additional routes are handled locally:
 
 - `GET /code-search?system=icd9&q=...` — searches bundled code description JSONs.
+- `GET /sample-notes` and `GET /sample-notes/{id}` — power the sample-note dropdown by reading files in `data/sample-notes/`.
 - `POST /submit-codes` — saves finalized codes/notes into `demo-ui/output/`.
 - `GET /output-folders` & related helpers — enumerate existing exports for review mode.

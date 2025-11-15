@@ -2,6 +2,8 @@
 export const elements = {
     noteInput: document.getElementById("noteInput"),
     deidentifyBtn: document.getElementById("deidentifyBtn"),
+    sampleNotePicker: document.getElementById("sampleNotePicker"),
+    sampleNoteSelect: document.getElementById("sampleNoteSelect"),
     noteDisplay: document.getElementById("noteDisplay"),
     noteEditorContainer: document.getElementById("noteEditorContainer"),
     noteDisplayContainer: document.getElementById("noteDisplayContainer"),

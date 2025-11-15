@@ -4,10 +4,12 @@ export const state = {
     noteText: "",
     models: [],
     methods: [],
+    sampleNotes: [],
     icdCodes: [],
     cptCodes: [],
     finalizedCodes: [],
     noteFileName: null,
+    noteEditorReady: false,
     selectedIcdCodeIds: new Set(),
     selectedCptCodeIds: new Set(),
     expandedCodeIds: new Set(), // Track expanded codes
@@ -49,4 +51,3 @@ export const codeSearchTimers = {
     icd: { debounce: null, blur: null },
     cpt: { debounce: null, blur: null },
 };
-

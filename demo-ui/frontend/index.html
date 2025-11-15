@@ -51,7 +51,13 @@
                     <p class="drop-title">Drag & Drop clinical note (.txt)</p>
                     <p class="drop-subtitle">or <button id="browseBtn" type="button" class="link-btn">browse your files</button></p>
                 </div>
-                <div class="note-editor-container" id="noteEditorContainer">
+                <div class="sample-note-picker" id="sampleNotePicker">
+                    <label for="sampleNoteSelect">Or choose a sample note</label>
+                    <select id="sampleNoteSelect" disabled>
+                        <option value="">Loading sample notes...</option>
+                    </select>
+                </div>
+                <div class="note-editor-container hidden" id="noteEditorContainer">
                     <div class="note-editor">
                         <label for="noteInput">Clinical Note</label>
                         <textarea id="noteInput" placeholder="Paste or type clinical note here..."></textarea>
@@ -275,4 +281,3 @@
     <script type="module" src="/ui/js/app.js?v=20241220-5"></script>
 </body>
 </html>
-

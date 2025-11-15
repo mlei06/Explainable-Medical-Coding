@@ -228,16 +228,24 @@ function updatePageModeUI() {
     // In review mode: hide drop zone and editor, show note display only if note is loaded
     if (isPredictMode) {
         const hasCodes = state.icdCodes.length > 0 || state.cptCodes.length > 0;
-        
-        // Hide drop zone and editor when highlighted note is available (codes exist)
+        const editorReady = !!state.noteEditorReady;
+        const showEditor = editorReady && !hasCodes;
+
+        // Hide drop zone/sample picker when highlighted note is available (codes exist)
         toggleSection(elements.dropZone, !hasCodes);
-        toggleSection(elements.noteEditorContainer, !hasCodes);
-        
+        if (elements.sampleNotePicker) {
+            toggleSection(elements.sampleNotePicker, !hasCodes);
+        }
+        toggleSection(elements.noteEditorContainer, showEditor);
+
         // Show note display container when codes exist (for highlighting)
         toggleSection(elements.noteDisplayContainer, hasCodes);
     } else {
-        // Review mode: hide drop zone and editor, show note display only if note is loaded
+        // Review mode: hide drop zone, sample picker, and editor; show note display only if note is loaded
         toggleSection(elements.dropZone, false);
+        if (elements.sampleNotePicker) {
+            toggleSection(elements.sampleNotePicker, false);
+        }
         toggleSection(elements.noteEditorContainer, false);
         const hasLoadedData = state.loadedReviewData && state.loadedReviewData.note_text && state.loadedReviewData.note_text.trim().length > 0;
         toggleSection(elements.noteDisplayContainer, hasLoadedData);
@@ -316,8 +324,7 @@ function updatePageModeUI() {
     if (elements.sidebar) {
         let sidebarVisible = true;
         if (isPredictMode) {
-            const hasNoteText = state.noteText && state.noteText.trim().length > 0;
-            sidebarVisible = hasNoteText;
+            sidebarVisible = !!state.noteEditorReady;
             toggleSection(elements.sidebar, sidebarVisible);
         } else {
             // In review mode, show sidebar (folder selection controls other visibility)
@@ -354,6 +361,7 @@ function switchPageMode(newPageMode) {
         state.noteText = "";
         state.originalNoteText = "";
         state.noteFileName = null;
+        state.noteEditorReady = false;
         if (elements.noteInput) {
             elements.noteInput.value = "";
         }
@@ -382,6 +390,7 @@ function switchPageMode(newPageMode) {
         state.noteText = "";
         state.originalNoteText = "";
         state.noteFileName = null;
+        state.noteEditorReady = false;
         state.selectedReviewFolder = null;
         state.loadedReviewData = null;
         state.originalReviewCodes = null;
@@ -900,6 +909,9 @@ function toggleCodeSelection(codeId, codeType = "icd") {
 // But we need a wrapper that also clears codes and updates UI
 function updateNoteWithUI(text) {
     updateNote(text);
+    if (state.noteText && state.noteText.trim().length > 0) {
+        state.noteEditorReady = true;
+    }
     elements.noteInput.value = state.originalNoteText;
 
     // Clear codes if they exist (note changed)
@@ -1040,6 +1052,84 @@ async function fetchOptions() {
         filterAndPopulateModels();
         populateSelect(elements.methodSelect, state.methods);
         setStatus("Using fallback configuration. Server may not be running.", "error");
+    }
+}
+
+function populateSampleNoteOptions(notes) {
+    if (!elements.sampleNoteSelect) {
+        return;
+    }
+    const select = elements.sampleNoteSelect;
+    select.innerHTML = "";
+    const placeholderOption = document.createElement("option");
+    placeholderOption.value = "";
+    placeholderOption.textContent = notes.length ? "Choose a sample note..." : "No sample notes available";
+    select.appendChild(placeholderOption);
+
+    if (!notes.length) {
+        select.disabled = true;
+        return;
+    }
+
+    notes.forEach((note) => {
+        const option = document.createElement("option");
+        option.value = note.id;
+        option.textContent = note.label || note.filename || note.id;
+        select.appendChild(option);
+    });
+    select.disabled = false;
+}
+
+async function loadSampleNotes() {
+    if (!elements.sampleNoteSelect) {
+        return;
+    }
+    try {
+        const response = await fetch("/sample-notes");
+        if (!response.ok) {
+            throw new Error(`Request failed with status ${response.status}`);
+        }
+        const data = await response.json();
+        const notes = Array.isArray(data.notes) ? data.notes : [];
+        state.sampleNotes = notes;
+        populateSampleNoteOptions(notes);
+    } catch (error) {
+        console.error("Failed to load sample notes:", error);
+        state.sampleNotes = [];
+        populateSampleNoteOptions([]);
+    }
+}
+
+async function handleSampleNoteSelection(noteId) {
+    if (!noteId) {
+        return;
+    }
+    const select = elements.sampleNoteSelect;
+    const shouldTemporarilyDisable = select && !select.disabled;
+    try {
+        setStatus("Loading sample note...", "loading");
+        if (select && shouldTemporarilyDisable) {
+            select.disabled = true;
+        }
+        const response = await fetch(`/sample-notes/${encodeURIComponent(noteId)}`);
+        if (!response.ok) {
+            throw new Error(`Request failed with status ${response.status}`);
+        }
+        const data = await response.json();
+        const noteText = typeof data.note === "string" ? data.note : "";
+        const filename = typeof data.filename === "string" && data.filename.trim() ? data.filename.trim() : noteId;
+        state.noteFileName = `Sample: ${filename}`;
+        clearFinalizedCodes();
+        updateNoteWithUI(noteText);
+        setStatus(`Loaded sample note "${filename}".`, "success");
+    } catch (error) {
+        console.error("Failed to load sample note:", error);
+        setStatus("Failed to load sample note. Please try again.", "error");
+    } finally {
+        if (select) {
+            select.value = "";
+            select.disabled = state.sampleNotes.length === 0;
+        }
     }
 }
 
@@ -1675,6 +1765,7 @@ function resetAll(preserveStatusMessage = null) {
     state.originalNoteText = "";
     state.noteText = "";
     state.noteFileName = null;
+    state.noteEditorReady = false;
     state.icdCodes = [];
     state.cptCodes = [];
     state.selectedIcdCodeIds.clear();
@@ -1906,6 +1997,15 @@ function initEvents() {
     elements.noteInput.addEventListener("input", (event) => {
         updateNote(event.target.value);
     });
+
+    if (elements.sampleNoteSelect) {
+        elements.sampleNoteSelect.addEventListener("change", (event) => {
+            const noteId = event.target.value;
+            if (noteId) {
+                handleSampleNoteSelection(noteId);
+            }
+        });
+    }
 
     if (elements.deidentifyBtn) {
         elements.deidentifyBtn.addEventListener("click", deidentifyCurrentNote);
@@ -2211,6 +2311,7 @@ function resetReviewWorkspace(preserveStatusMessage = null) {
     state.noteText = "";
     state.originalNoteText = "";
     state.noteFileName = null;
+    state.noteEditorReady = false;
     state.finalizedCodes = [];
     state.originalReviewCodes = null;
     state.originalAdmissionId = null;
@@ -2412,6 +2513,7 @@ function boot() {
     clearCodes();
     clearFinalizedCodes();
     fetchOptions();
+    loadSampleNotes();
 }
 
 document.addEventListener("DOMContentLoaded", boot);

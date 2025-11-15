@@ -53,6 +53,7 @@ CODE_DESCRIPTION_FILES: Dict[str, Path] = {
     "icd10": BASE_DIR.parent / "data" / "code_descriptions" / "icd10.json",
     "cpt": BASE_DIR.parent / "data" / "code_descriptions" / "cpt.json",
 }
+SAMPLE_NOTES_DIR = BASE_DIR.parent / "data" / "sample-notes"
 
 
 @lru_cache(maxsize=4)
@@ -202,6 +203,33 @@ async def predict_llm(request: Request):
 @app.post("/deidentify")
 async def deidentify(request: Request):
     return await _proxy_request("POST", "deidentify", request, include_body=True)
+
+
+@app.get("/sample-notes")
+async def sample_notes_listing():
+    return {"notes": _list_sample_notes()}
+
+
+@app.get("/sample-notes/{note_id}")
+async def sample_note_detail(note_id: str):
+    safe_name = Path(note_id or "").name
+    if not safe_name:
+        raise HTTPException(status_code=404, detail="Sample note not found.")
+    if not SAMPLE_NOTES_DIR.exists():
+        raise HTTPException(status_code=404, detail="Sample note directory is missing.")
+    target_path = (SAMPLE_NOTES_DIR / safe_name).resolve()
+    base_path = SAMPLE_NOTES_DIR.resolve()
+    try:
+        target_path.relative_to(base_path)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid sample note path.")
+    if not target_path.exists() or not target_path.is_file():
+        raise HTTPException(status_code=404, detail="Sample note not found.")
+    try:
+        content = target_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to read sample note: {exc}") from exc
+    return {"filename": safe_name, "note": content}
 
 
 @app.get("/description.json")
@@ -562,3 +590,18 @@ async def delete_all_output_folders() -> Dict[str, Any]:
         "message": f"Deleted {deleted} folder{'s' if deleted != 1 else ''}.",
         "deleted": deleted,
     }
+def _list_sample_notes() -> List[Dict[str, str]]:
+    if not SAMPLE_NOTES_DIR.exists():
+        return []
+    notes: List[Dict[str, str]] = []
+    for entry in sorted(SAMPLE_NOTES_DIR.glob("*.txt")):
+        if not entry.is_file():
+            continue
+        notes.append(
+            {
+                "id": entry.name,
+                "filename": entry.name,
+                "label": entry.stem.replace("_", " ").replace("-", " ").title() or entry.name,
+            }
+        )
+    return notes

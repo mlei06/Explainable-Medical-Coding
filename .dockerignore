@@ -29,6 +29,9 @@ build/
 venv/
 env/
 
+# Exclude local models (Dockerfile downloads required artifacts)
+models/
+
 # Exclude output directories
 demo-ui/output/
 *.log

@@ -5,6 +5,8 @@ from typing import List, Optional
 
 import uvicorn
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from utils.PLM_explainer_service import EXPLAIN_METHODS, predict_explain as run_prediction
@@ -41,7 +43,13 @@ else:
     print(f"Using default model: {default_model}")
 
 app = FastAPI()
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],     
+    allow_credentials=False,
+    allow_methods=["*"],      
+    allow_headers=["*"],      
+)
 class PredictRequest(BaseModel):
     note: str
     explain_method: Optional[str] = "grad_attention"
