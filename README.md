@@ -131,18 +131,10 @@ You can skip local builds entirely by pulling the published images:
 
 ```bash
 # API service (pre-built)
-docker run -d \
-  --name explainable-coding-api \
-  -p 8084:8084 \
-  --env-file .env \
-  michaeldockerlei/explainable-coding-api:latest
+docker run -d --name explainable-coding-api -p 8084:8084 --env-file .env michaeldockerlei/explainable-coding-api:latest
 
 # UI service (pre-built)
-docker run -d \
-  --name explainable-coding-ui \
-  -p 8090:8090 \
-  -e UPSTREAM_API_BASE=http://host.docker.internal:8084 \
-  michaeldockerlei/explainable-coding-ui:latest
+docker run -d --name explainable-coding-ui -p 8090:8090 -e UPSTREAM_API_BASE=http://host.docker.internal:8084 michaeldockerlei/explainable-coding-ui:latest
 ```
 
 For production deployments, change `UPSTREAM_API_BASE` to point at your API (e.g., `https://api.your-domain.com`). After pulling the images once, you can replace `latest` with any tagged release you publish.
