@@ -1,10 +1,18 @@
-Chief Complaint: Chest pain and shortness of breath.
+Patient: Robert Chen
+MRN: 00387741    DOB: 05/22/1962
+Address: 910 Ashmont Street, Cambridge, MA 02139
+Emergency Contact: Linda Chen (spouse) 617-555-9941
+Attending: Dr. Alicia Morgan, MD
+Date/Time of Service: 03/18/2024 14:05 EDT
+
+Chief Complaint:
+Chest pain and shortness of breath.
 
 History of Present Illness:
-The patient is a 62-year-old male with a history of hypertension and type 2 diabetes who presents with crushing substernal chest pain radiating to the left arm. Symptoms began 90 minutes prior to arrival. He reports associated diaphoresis and nausea.
+Mr. Chen is a 62-year-old male with hypertension and type 2 diabetes who presents with crushing substernal chest pain radiating to the left arm. Symptoms began 90 minutes prior to arrival. He reports diaphoresis and nausea. Took one nitroglycerin tablet at home without relief. He was brought in by EMS from his office at 88 Federal Street in Boston.
 
 ED Course:
-EKG revealed ST elevations in leads II, III, and aVF consistent with an inferior STEMI. Troponin-I was elevated at 3.5 ng/mL. The patient was taken emergently to the cath lab and underwent successful PCI with insertion of a drug-eluting stent in the right coronary artery.
+EKG revealed ST elevations in leads II, III, and aVF consistent with an inferior STEMI. Troponin-I was elevated at 3.5 ng/mL. The patient was taken emergently to the cath lab and underwent successful PCI with insertion of a drug-eluting stent in the right coronary artery. Procedure performed by Dr. Morgan with RN David Ellis documenting.
 
 Assessment:
 - ST elevation myocardial infarction (inferior wall)
@@ -12,6 +20,7 @@ Assessment:
 - Type 2 diabetes mellitus
 
 Plan:
-Admit to CCU for post-PCI monitoring.
+Admit to CCU bed 7 for post-PCI monitoring.
 Initiate dual antiplatelet therapy (aspirin + ticagrelor) and high-intensity statin.
 Start beta blocker and ACE inhibitor once hemodynamically stable.
+Update spouse Linda Chen by phone this evening per patient request.

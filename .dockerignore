@@ -1,0 +1,37 @@
+# Exclude development files
+.git/
+.gitignore
+*.md
+!README.md
+
+# Exclude Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+
+# Exclude environment files
+.env
+.env.local
+venv/
+env/
+
+# Exclude local models (Dockerfile downloads required artifacts)
+models/
+
+# Exclude output directories
+demo-ui/output/
+*.log
+
+
+# Exclude large evaluation data files (keep code_descriptions/)
+# These are large CSV files that aren't needed in the image
+data/mimic_data/
+

@@ -1,0 +1,25 @@
+Patient: Michael Rodriguez
+MRN: 00451299    DOB: 11/17/1961
+Address: 1287 Maple Ridge Dr., Boston, MA 02118
+Contact: (617) 555-2381
+Attending: Dr. Sandra Patel, MD (Cardiology)
+Facility: Bethany Memorial Hospital, CCU
+Date/Time of Service: 04/15/2024 09:20 EDT
+
+Chief Complaint:
+Crushing substernal chest pain and shortness of breath beginning 90 minutes prior to arrival.
+
+History of Present Illness:
+62-year-old male with known hypertension and type 2 diabetes mellitus presents via EMS after onset of severe chest discomfort radiating to the left arm with associated diaphoresis and nausea. Wife, Elena Rodriguez, reports the patient took 2 sublingual nitroglycerin tabs with minimal relief. No recent illnesses or travel. Home meds: lisinopril 20 mg daily, metoprolol succinate 50 mg daily, metformin 1,000 mg BID, atorvastatin 40 mg nightly, aspirin 81 mg daily.
+
+ED Course:
+Vitals on arrival: BP 92/58, HR 108, RR 24, Temp 36.8 C, SpO2 95% RA. EKG showed ST elevations in II, III, aVF consistent with inferior STEMI. Troponin-I 3.5 ng/mL. Given aspirin 325 mg, ticagrelor 180 mg, heparin bolus, and started on IV nitroglycerin plus morphine. Transported emergently to cath lab; underwent PCI with placement of 3.0 x 18 mm drug-eluting stent in proximal RCA by Dr. Patel. No complications. Post-PCI echo: LVEF 45%, mild inferior wall hypokinesis.
+
+Assessment:
+- Acute ST-elevation myocardial infarction (inferior wall)
+- Hypertension
+- Type 2 diabetes mellitus
+- Mild cardiogenic shock, improving
+
+Plan:
+Admit to CCU bed 12 for post-PCI monitoring. Continue dual antiplatelet therapy (aspirin 81 mg daily + ticagrelor 90 mg BID), high-intensity statin (atorvastatin 80 mg), start metoprolol tartrate 25 mg q6h IV/PO transition, initiate lisinopril 5 mg daily once SBP >100. Maintain heparin infusion per ACS protocol, start sliding-scale insulin, daily BMP/Mg. Contact family (Elena) with updates. Anticipated stay: 3-4 days barring complications.

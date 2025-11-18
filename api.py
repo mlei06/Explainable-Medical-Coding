@@ -5,9 +5,12 @@ from typing import List, Optional
 
 import uvicorn
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from utils.PLM_explainer_service import EXPLAIN_METHODS, predict_explain as run_prediction
+from utils.deidentifier import DeidentificationError, deidentify_note
 from utils.llm_explainer import LLMGenerationError, predict_codes_with_llm
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -40,7 +43,14 @@ else:
     print(f"Using default model: {default_model}")
 
 app = FastAPI()
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_origin_regex=".*",
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 class PredictRequest(BaseModel):
     note: str
     explain_method: Optional[str] = "grad_attention"
@@ -68,9 +78,17 @@ class LlmPredictRequest(BaseModel):
 
     model_config = ConfigDict(populate_by_name=True)
 
+
+class DeidentifyRequest(BaseModel):
+    note: str = Field(..., description="Clinical note to de-identify")
+    model: Optional[str] = Field(
+        default=None,
+        description="Optional override for the LLM model handling de-identification",
+    )
+
 logger = logging.getLogger(__name__)
 
-BLACKLISTED_MODELS = {"roberta-base-pm-m3-voc-hf", "README.md"}
+BLACKLISTED_MODELS = {"roberta-base-pm-m3-voc-hf", "README.md", "cpt"}
 
 def discover_models() -> List[str]:
     """Return model directories suitable for selection in the UI."""
@@ -95,7 +113,9 @@ def discover_models() -> List[str]:
         rel_path = Path("models") / path.relative_to(models_root)
         discovered.add(rel_path.as_posix())
 
-    return sorted(discovered)
+    sorted_discovered = sorted(discovered)
+
+    return sorted_discovered
 
 @app.post("/predict-explain")
 def predict_explain(body: PredictRequest):
@@ -160,6 +180,29 @@ def list_models():
 def list_explain_methods():
     """Return supported explanation methods."""
     return {"methods": EXPLAIN_METHODS}
+
+
+@app.get("/healthz")
+def health_check():
+    """Health check endpoint for Docker and load balancers."""
+    return {
+        "status": "ok",
+        "roberta_found": roberta_found,
+        "default_model": default_model,
+    }
+
+
+@app.post("/deidentify")
+def deidentify(body: DeidentifyRequest):
+    """De-identify a clinical note using the configured LLM."""
+    try:
+        deidentified = deidentify_note(note=body.note, model_name=body.model)
+    except DeidentificationError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except Exception as exc:  # pragma: no cover - safeguarding unexpected errors
+        logger.exception("Unexpected error during de-identification")
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    return {"deidentified_note": deidentified}
 
 
 if __name__ == "__main__":
