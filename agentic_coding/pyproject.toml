@@ -1,0 +1,57 @@
+[project]
+name = "codeseeker-inference"
+version = "0.1.0"
+description = "Inference-only version of CodeSeeker for ICD code assignment"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+authors = [
+    { name = "Andreas Geert Motzfeldt", email = "amo@corti.ai" },
+]
+dependencies = [
+    "pydantic>=2.11.3",
+    "pydantic-settings>=2.2.1",
+    "loguru>=0.7.2",
+    "torch>=2.6.0",
+    "prompt-poet>=0.0.1",
+    "throughster",
+    "qdrant-client>=1.4.0",
+    "grpcio-tools>=1.60",
+    "fastembed>=0.6.1",
+    "sentence-transformers>=4.1.0",
+    "blake3>=1.0.4",
+    "cbor2>=5.6.5",
+    "fitz>=0.0.1.dev2",
+    "pymupdf>=1.25.5",
+    "datasets<3.0.0",
+    "rich>=13.7.0",
+    "python-dotenv>=1.0.0",
+    "pyahocorasick>=2.1.0",
+    "rapidfuzz>=3.13.0",
+    "beautifulsoup4>=4.12.0",
+    "requests>=2.31.0",
+    "numpy>=1.24.0",
+]
+
+[dependency-groups]
+trie = [
+    "pyahocorasick>=2.1.0",
+    "rapidfuzz>=3.13.0",
+]
+
+[tool.uv]
+default-groups = ["trie"]
+no-build-isolation-package = ["flash-attn", "xformers"]
+
+[tool.uv.sources]
+throughster = { git = "https://github.com/MotzWanted/throughster.git", branch = "feat/reasoning" }
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["F", "E", "W", "I"]

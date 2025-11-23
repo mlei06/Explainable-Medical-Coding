@@ -1,0 +1,56 @@
+# Requirements for inference only (assign_codes.py)
+# No evaluation, finetuning, or training dependencies
+#
+# Installation:
+#   pip install -r requirements.txt
+#
+# Note: This project also supports 'uv' for dependency management:
+#   uv sync
+#
+# Note: For CPU-only inference, you may want to install PyTorch separately:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+# Core dependencies
+pydantic>=2.11.3
+pydantic-settings>=2.2.1
+loguru>=0.7.2
+
+# Data handling
+datasets<3.0.0
+
+# LLM interface and prompt management
+throughster @ git+https://github.com/MotzWanted/throughster.git@feat/reasoning
+prompt-poet>=0.0.1
+
+# Vector search and embeddings
+qdrant-client>=1.4.0
+grpcio-tools>=1.60
+fastembed>=0.6.1
+sentence-transformers>=4.1.0
+
+# Trie data structure (for ICD codes)
+pyahocorasick>=2.1.0
+rapidfuzz>=3.13.0
+
+# Template rendering (for Jinja2 templates in agents)
+jinja2>=3.0.0
+
+# Utilities
+rich>=13.7.0
+numpy>=1.24.0
+blake3>=1.0.4
+cbor2>=5.6.5
+python-dotenv>=1.0.0
+
+# PDF processing (for ICD file parsing - may be cached if trie already built)
+pymupdf>=1.25.5
+
+# Web scraping (for downloading ICD files from CMS)
+beautifulsoup4>=4.12.0
+requests>=2.31.0
+
+# PyTorch (required by sentence-transformers)
+# For CPU-only inference: pip install torch --index-url https://download.pytorch.org/whl/cpu
+# For GPU inference: install the appropriate CUDA version from pytorch.org
+torch>=2.6.0
+
