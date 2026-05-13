@@ -3,25 +3,31 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-      args:
-        # Set BUILD_MODELS=false to skip model downloads (faster build, LLM-only)
-        # Set BUILD_MODELS=true or omit to download models (slower build, enables PLM features)
-        BUILD_MODELS: ${BUILD_MODELS:-true}
     image: explainable-coding-api
     container_name: explainable-coding-api
     ports:
       - "8084:8084"
     env_file:
       - .env
-    # Models and data are included in the image (self-contained)
-    # No volume mounts needed for API service
-    # Health check to ensure API is ready before UI starts
+    environment:
+      # Override these to use the config-driven model registry.
+      # Example:
+      #   MODEL_REGISTRY: "icd9-plm=icd9-supervised/abc123,icd10-plm=icd10-supervised/def456"
+      #   DEFAULT_MODEL: icd10-plm
+      MODELS_DIR: /app/models
+    volumes:
+      # Mount host weights into the container (read-only). Populate ./models on the
+      # host before starting (see README "Model providers" for the download steps).
+      # The container starts even if this directory is empty — LLM endpoints still
+      # work and /v1/readyz reports 503 until a base encoder + DEFAULT_MODEL load.
+      - ./models:/app/models:ro
+    # Liveness check: process responsive. Readiness (model loaded) lives at /v1/readyz.
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8084/healthz').read()"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8084/v1/readyz').read()"]
       interval: 10s
       timeout: 5s
-      retries: 5
-      start_period: 30s
+      retries: 12
+      start_period: 60s
 
   ui:
     build:

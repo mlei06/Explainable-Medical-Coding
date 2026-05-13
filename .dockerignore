@@ -35,3 +35,9 @@ demo-ui/output/
 # These are large CSV files that aren't needed in the image
 data/mimic_data/
 
+# Tools and dev assets not part of the deployed service
+tools/
+requirements-dev.txt
+# Note: demo-ui/ is not excluded because docker-compose's UI service shares this
+# build context. Its source is small and harmless in the API image.
+

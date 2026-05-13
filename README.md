@@ -1,247 +1,220 @@
-# Explainable Medical Coding Suite
+# Medical Coding Microservice
 
-An evaluation and inference toolkit for explainable medical code prediction, combining automated scoring pipelines with interactive inference services.
+A deployable HTTP service that turns clinical notes into ICD-9 / ICD-10 / CPT predictions with evidence spans. Pluggable across local PLM models and hosted LLMs, designed to run as a stateless container behind your existing infrastructure.
 
-## Features
+A small demo UI ships in this repo for local exploration, but it is a sidecar — the service is the product.
 
-- **Medical Code Prediction**: Predict ICD-9, ICD-10, and CPT codes from clinical notes
-- **Multiple Model Support**: 
-  - Local PLM (Pre-trained Language Model) models with explainability methods
-  - LLM-based prediction using OpenAI models (GPT-5, etc.)
-- **Explainability**: Visualize evidence spans and explanations for predicted codes
-- **Interactive UI**: Web-based interface for code prediction, review, and management
-- **Evidence Highlighting**: See exactly which parts of the clinical note support each code
-- **Code Management**: Save, review, and edit predicted codes with full audit trails
+## What it does
 
-## Setup
+- **Predict medical codes** from a clinical note via a versioned HTTP API
+- **Return evidence** — token-level spans from the note that support each predicted code
+- **Pluggable model providers** — local PLM (RoBERTa-based, with explainability methods) or hosted LLM (OpenAI)
+- **De-identification** — replace PHI in a note with MIMIC-style placeholders before downstream use
+- **Stateless** — no database, no session state; scale horizontally behind a load balancer
 
-### Prerequisites
+## API contract
 
-- Python 3.11+
+The full OpenAPI spec is served at `/docs` (Swagger UI) and `/openapi.json` once the service is running.
 
-### Installation
+### Endpoints
 
-1. **Clone the repository** (if not already done)
+| Method | Path                    | Purpose                                          |
+|--------|-------------------------|--------------------------------------------------|
+| POST   | `/v1/predict`           | Predict codes with a local PLM + evidence spans  |
+| POST   | `/v1/predict/llm`       | Predict codes with a hosted LLM                  |
+| POST   | `/v1/deidentify`        | Replace PHI in a note with placeholders          |
+| GET    | `/v1/models`            | List configured model logical names              |
+| GET    | `/v1/explain-methods`   | List supported PLM explanation methods           |
+| GET    | `/healthz`              | Liveness probe                                   |
+| GET    | `/v1/readyz`            | Readiness probe (model loaded)                   |
 
-2. **Create and activate a virtual environment** (recommended):
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
+Unversioned routes (`/predict-explain`, `/predict-explain-llm`, `/deidentify`, `/models`, `/explain-methods`) remain available but are deprecated and will be removed in the next release.
 
-3. **Install dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
+### Auth
 
-4. **Set up environment variables**:
-   ```bash
-   cp .env.example .env
-   # Edit .env and add your OPENAI_API_KEY
-   ```
-   
-   The `.env` file should contain:
-   ```env
-   OPENAI_API_KEY=your_openai_api_key_here
-   ```
-   
-   **Note**: The OpenAI API key is only required if you want to use LLM-based prediction. If you only use local PLM models, you can skip this step.
+Set `API_KEYS=name1:key1,name2:key2` and clients pass `X-API-Key: keyN`. Set `AUTH_REQUIRED=false` to disable enforcement in dev. `/healthz`, `/v1/readyz`, `/docs`, and `/openapi.json` are always public.
 
-5. **Download models** (optional if you only want to use LLM):
-   ```bash
-   wget https://dl.fbaipublicfiles.com/biolm/RoBERTa-base-PM-M3-Voc-hf.tar.gz -P models
-   tar -xvzf models/RoBERTa-base-PM-M3-Voc-hf.tar.gz -C models
-   rm models/RoBERTa-base-PM-M3-Voc-hf.tar.gz
-   mv models/RoBERTa-base-PM-M3-Voc/RoBERTa-base-PM-M3-Voc-hf models/roberta-base-pm-m3-voc-hf
-   rm -r models/RoBERTa-base-PM-M3-Voc
+### Errors
 
-   gdown --id 1ilNUITkGlGYWj4a_ZOaWbkOx2io6aPAq -O models/temp.tar.gz
-   tar -xvzf models/temp.tar.gz -C models
-   rm models/temp.tar.gz
-   ```
+All errors return a uniform envelope:
 
-   **Note**: Model downloads are optional. The system will work with LLM-based prediction without these models. However, PLM-based prediction requires the models to be downloaded.
-6. **Download Testing data** (only required if you want to evaluate on mimic data with eval.py)
-   gdown --id 1xqC10tyviXuU3iLVIjp7oH01RrimHW2- -O data/mimic_data/data.tar.gz
-   tar -xvzf data/mimic_data/data.tar.gz -C data/mimic_data
-   rm data/mimic_data/data.tar.gz
-
-## Usage
-
-### Running the API Server
-
-Start the main API server:
-```bash
-python api.py
+```json
+{ "error": { "code": "not_found", "message": "...", "request_id": "..." } }
 ```
 
-Or using uvicorn directly:
+Every response includes an `X-Request-ID` header (echoed from the request, or generated). Each request emits one structured `request` log line with `request_id`, `tenant_id`, `method`, `path`, `status`, `duration_ms`.
+
+### Example
+
 ```bash
-uvicorn api:app --host 0.0.0.0 --port 8084
+curl -X POST http://localhost:8084/v1/predict \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "note": "Patient presents with chest pain and shortness of breath...",
+    "model": "icd10-plm",
+    "explain_method": "grad_attention",
+    "confidence_threshold": 0.5
+  }'
 ```
 
-The API will be available at `http://localhost:8084`
-- API Documentation: http://localhost:8084/docs
-- Health Check: http://localhost:8084/healthz
+## Deploy
 
-### Running the Demo UI
+The service is a single stateless container. Weights are **not** baked into the image — mount them at runtime via `MODELS_DIR` (defaults to `/app/models` inside the container). The service starts even without local weights; LLM endpoints still work and `/v1/readyz` reports 503 until a base encoder + `DEFAULT_MODEL` are available.
 
-1. **Start the main API server** (see above) on `http://localhost:8084`
-
-2. **Install UI dependencies** (if not already installed):
-   ```bash
-   pip install -r demo-ui/requirements.txt
-   ```
-
-3. **Start the UI server**:
-   ```bash
-   cd demo-ui
-   uvicorn main:app --reload --port 8090
-   ```
-
-4. **Access the UI**: Visit http://localhost:8090
-
-### Using Docker
-
-Quick start:
-```bash
-# Create .env file
-cp .env.example .env
-# Edit .env and add your OPENAI_API_KEY
-
-# Build and start services
-docker-compose up -d --build
-
-# Access the application
-# Demo UI: http://localhost:8090
-# API: http://localhost:8084
-# API Docs: http://localhost:8084/docs
-```
-
-**Note**: Models are automatically downloaded during Docker build (first build takes 10-20 minutes). To skip model downloads for faster builds (LLM-only mode), set `BUILD_MODELS=false`:
-```bash
-BUILD_MODELS=false docker-compose build
-docker-compose up -d
-```
-**Note**: If BUILD_MODELS=true it will download 4 icd models and 1 cpt model and roberta, for a lighter build replace the gdown id in the Dockerfile with 15ePOrJPS12TbxqRdKmNKH0igZ8k4Mk3k
-
-### Use Pre-Built Images (Docker Hub)
-
-You can skip local builds entirely by pulling the published images:
+### Build from source
 
 ```bash
-# API service (pre-built)
-docker run -d --name explainable-coding-api -p 8084:8084 --env-file .env michaeldockerlei/explainable-coding-api:latest
-
-# UI service (pre-built)
-docker run -d --name explainable-coding-ui -p 8090:8090 -e UPSTREAM_API_BASE=http://host.docker.internal:8084 michaeldockerlei/explainable-coding-ui:latest
-```
-
-For production deployments, change `UPSTREAM_API_BASE` to point at your API (e.g., `https://api.your-domain.com`). After pulling the images once, you can replace `latest` with any tagged release you publish.
-
-### Deploying Without Docker Compose
-
-For deployment platforms that don't support docker-compose, you can deploy the services separately.
-
-#### 1. Deploy API Service
-
-```bash
-# Build API image
-docker build -t explainable-coding-api .
-
-# Run API service
+docker build -t medical-coding-api .
 docker run -d \
-  --name explainable-coding-api \
+  --name medical-coding-api \
   -p 8084:8084 \
   --env-file .env \
-  explainable-coding-api
+  -v $(pwd)/models:/app/models:ro \
+  -e MODEL_REGISTRY="icd10-plm=icd10-supervised/abc123" \
+  -e DEFAULT_MODEL=icd10-plm \
+  medical-coding-api
 ```
 
-**Important**: Make sure your API service is accessible and note its URL (e.g., `http://localhost:8084` for local, or your production URL)
-
-#### 2. Deploy UI Service
+### docker-compose (API + demo UI)
 
 ```bash
-# Build UI image
-docker build -f demo-ui/Dockerfile -t explainable-coding-ui .
-
-**Local Docker Desktop**  
-Use the host gateway to reach the API that you published on `localhost:8084`:
-
-```bash
-# Run UI service
-docker run -d \
-  --name explainable-coding-ui \
-  -p 8090:8090 \
-  -e UPSTREAM_API_BASE=http://host.docker.internal:8084 \
-  explainable-coding-ui
+cp .env.example .env       # add OPENAI_API_KEY if using LLM
+# Optional: place weights under ./models/ first (see "Model providers" below)
+docker-compose up -d --build
 ```
 
-**Production deployment**  
-When the API lives behind a public URL (or another internal endpoint), configure the UI with that URL:
+- API: `http://localhost:8084` (docs at `/docs`)
+- Demo UI: `http://localhost:8090`
+
+`docker-compose.yml` mounts `./models` into the API container read-only.
+
+### Pre-built image
 
 ```bash
 docker run -d \
-  --name explainable-coding-ui \
-  -p 8090:8090 \
-  -e UPSTREAM_API_BASE=https://your-api-service.com \
-  explainable-coding-ui
+  --name medical-coding-api \
+  -p 8084:8084 \
+  --env-file .env \
+  -v $(pwd)/models:/app/models:ro \
+  michaeldockerlei/explainable-coding-api:latest
 ```
 
-**Critical**: You **must** set the `UPSTREAM_API_BASE` environment variable to your API service URL. The UI service needs this to proxy requests to the API.
-
-**For Production Deployment:**
-- Replace the sample `UPSTREAM_API_BASE` value with your actual API service URL (e.g., `https://your-api-service.com`)
-- Set `UPSTREAM_API_BASE` as an environment variable in your platform's dashboard
-- Use the full URL with protocol (https:// for production)
-
-
-## API Endpoints
-
-### Prediction Endpoints
-
-- `POST /predict-explain` - Predict codes using PLM models with explainability
-- `POST /predict-explain-llm` - Predict codes using LLM models
-- `POST /deidentify` - De-identify a clinical note using MIMIC-style placeholders
-
-### Information Endpoints
-
-- `GET /models` - List available models
-- `GET /explain-methods` - List available explanation methods
-- `GET /healthz` - Health check endpoint
-
-See http://localhost:8084/docs for detailed API documentation.
-
-## Project Structure
-
-```
-.
-├── api.py                 # Main API server
-├── demo-ui/              # Demo UI application
-│   ├── main.py          # UI server
-│   ├── frontend/        # Frontend assets
-│   └── output/          # Saved outputs
-├── utils/                # Utility modules
-│   ├── PLM_explainer_service.py  # PLM-based prediction service
-│   └── llm_explainer.py          # LLM-based prediction service
-├── models/               # Model files (downloaded)
-├── data/                 # Data files
-│   ├── code_descriptions/  # Code description files
-│   └── sample-notes/       # Sample clinical notes
-└── requirements.txt      # Python dependencies
-```
+> **Note:** images published before the runtime-mount change still bake weights into the image; rebuild from source for the lean image.
 
 ## Configuration
 
-### Environment Variables
+All configuration is via environment variables.
 
-- `OPENAI_API_KEY` - OpenAI API key for LLM-based prediction (required for LLM features)
-- `LLM_CODING_MODEL` - LLM model to use (default: "gpt-5")
-- `GPT5_DEFAULT_REASONING_EFFORT` - Reasoning effort for GPT-5 models (default: "minimal")
-- `UPSTREAM_API_BASE` - Upstream API base URL for UI (default: "http://localhost:8084")
+| Variable                          | Default              | Purpose                                            |
+|-----------------------------------|----------------------|----------------------------------------------------|
+| `OPENAI_API_KEY`                  | —                    | Required for any `/v1/predict/llm` traffic         |
+| `LLM_CODING_MODEL`                | `gpt-5`              | OpenAI model name                                  |
+| `GPT5_DEFAULT_REASONING_EFFORT`   | `minimal`            | Reasoning effort for GPT-5 family                  |
+| `MODELS_DIR`                      | `./models`           | Filesystem root for PLM weights                    |
+| `MODEL_REGISTRY`                  | — (falls back to filesystem scan) | Comma-separated `name=path` entries; paths resolve under `MODELS_DIR` |
+| `DEFAULT_MODEL`                   | first registry entry | Logical name used when a request omits `model`     |
+| `API_KEYS`                        | —                    | Comma-separated `caller_name:key` entries (or bare keys) |
+| `AUTH_REQUIRED`                   | `true` if `API_KEYS` set, else `false` | Toggle API-key enforcement       |
+| `LOG_FORMAT`                      | `json`               | Set to anything else to fall back to default formatting |
+| `LOG_LEVEL`                       | `INFO`               | Root log level                                     |
+| `PORT`                            | `8084`               | HTTP port                                          |
+| `UPSTREAM_API_BASE`               | `http://localhost:8084` | Used by the demo UI to reach the API           |
 
-### Model Configuration
+### Model registry
 
-Models are stored in the `models/` directory. The system automatically discovers available models:
-- `roberta-base-pm-m3-voc-hf` - Base RoBERTa model (required for PLM prediction)
-- Additional models can be added to the `models/` directory
+Clients pass **logical names** (`"icd10-plm"`), not filesystem paths. Configure the registry via env:
+
+```env
+MODELS_DIR=/var/lib/coding/models
+MODEL_REGISTRY=icd9-plm=icd9-supervised/abc123,icd10-plm=icd10-supervised/def456
+DEFAULT_MODEL=icd10-plm
+```
+
+If `MODEL_REGISTRY` is unset, the service falls back to scanning `MODELS_DIR` for the first non-blacklisted subdirectory — preserved for backwards compatibility.
+
+### Health vs readiness
+
+- `GET /healthz` — liveness. Returns 200 whenever the process is up.
+- `GET /v1/readyz` — readiness. Returns 200 only after the default model has been loaded; 503 with a `reason` otherwise. Use this for load-balancer health checks and orchestrator readiness probes.
+
+## Model providers
+
+### Local PLM models
+
+The service expects a base encoder (`roberta-base-pm-m3-voc-hf`) plus one or more fine-tuned ICD/CPT heads under `models/`. Currently model directories are discovered by filesystem scan; a config-driven registry is on the roadmap.
+
+Manual download:
+
+```bash
+wget https://dl.fbaipublicfiles.com/biolm/RoBERTa-base-PM-M3-Voc-hf.tar.gz -P models
+tar -xvzf models/RoBERTa-base-PM-M3-Voc-hf.tar.gz -C models
+mv models/RoBERTa-base-PM-M3-Voc/RoBERTa-base-PM-M3-Voc-hf models/roberta-base-pm-m3-voc-hf
+rm -rf models/RoBERTa-base-PM-M3-Voc models/RoBERTa-base-PM-M3-Voc-hf.tar.gz
+
+gdown --id 1ilNUITkGlGYWj4a_ZOaWbkOx2io6aPAq -O models/temp.tar.gz
+tar -xvzf models/temp.tar.gz -C models && rm models/temp.tar.gz
+```
+
+> Lighter download (2 ICD heads instead of 4): replace the gdown ID with `15ePOrJPS12TbxqRdKmNKH0igZ8k4Mk3k`.
+
+### LLM provider
+
+Set `OPENAI_API_KEY` in `.env` and call `/predict-explain-llm`. No local weights required.
+
+## Local development
+
+### Without Docker
+
+```bash
+python -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env       # add OPENAI_API_KEY if using LLM
+python api.py              # serves on :8084
+```
+
+### Demo UI sidecar
+
+The UI in `demo-ui/` is a small FastAPI app that proxies the coding service. Useful for visualizing evidence spans and reviewing predictions; not required to use the service.
+
+```bash
+pip install -r demo-ui/requirements.txt
+cd demo-ui && uvicorn main:app --reload --port 8090
+```
+
+Visit `http://localhost:8090`. Configure `UPSTREAM_API_BASE` to point at a non-local API.
+
+## Evaluation harness
+
+`tools/eval.py` scores model output against MIMIC-style labelled data. Not part of the service; lives in `tools/` for reproducibility and is excluded from the Docker image via `.dockerignore`.
+
+```bash
+gdown --id 1xqC10tyviXuU3iLVIjp7oH01RrimHW2- -O data/mimic_data/data.tar.gz
+tar -xvzf data/mimic_data/data.tar.gz -C data/mimic_data && rm data/mimic_data/data.tar.gz
+python tools/eval.py
+```
+
+`tools/curl_api_test.py` is an interactive smoke-test that hits a running API instance.
+
+## Repo layout
+
+```
+.
+├── api.py                # service entry point
+├── utils/                # provider implementations (PLM, LLM, deidentify)
+├── demo-ui/              # optional UI sidecar
+├── tools/                # dev/eval tooling — excluded from the service image
+│   ├── eval.py           # evaluation harness against MIMIC-style data
+│   └── curl_api_test.py  # interactive smoke test
+├── models/               # weights (mounted at runtime; not committed)
+├── data/                 # sample notes + code descriptions
+├── Dockerfile            # service image (no weights baked in)
+└── docker-compose.yml    # service + demo UI
+```
+
+> **Dependency slimming note:** `requirements.txt` currently includes `wandb`, `textattack`, `hydra-core`, and `gdown` even though they are only needed by training and manual model-download workflows. They're listed because the runtime PLM modules transitively import `explainable_medical_coding.config.factories` → `trainer.callbacks` → `wandb`. Removing them requires gating those imports behind lazy loading — tracked as a future refactor.
+
+## Roadmap
+
+- Slim runtime dependencies: lazy-load trainer modules so the service image can drop `wandb`, `textattack`, `hydra-core`, `gdown`
+- Move `api.py` + `utils/` into an `app/` package for clearer service boundaries
+- Model artifacts from object storage (S3 / HF) instead of host volume mount

@@ -1,6 +1,13 @@
-import pandas as pd
 import os
+import sys
+from pathlib import Path
+
+# Allow `python tools/eval.py` from the repo root to find utils.*
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 import dotenv
+import pandas as pd
+
 from utils.PLM_explainer_service import EXPLAIN_METHODS, predict_explain as run_prediction
 from utils.llm_explainer import LLMGenerationError, predict_codes_with_llm
 dotenv.load_dotenv()
