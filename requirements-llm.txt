@@ -1,0 +1,11 @@
+# Lean requirements for LLM-only inference (no torch/transformers/PLM).
+# Use this when you only need /v1/predict/llm and /v1/deidentify.
+# /v1/predict (PLM) will return 503 with this install.
+#
+# Pins are loosened relative to requirements.txt so this file installs on
+# newer Python versions (3.13/3.14) where the PLM-pinned pydantic 2.5.3 fails.
+fastapi>=0.115
+uvicorn>=0.30
+pydantic>=2.10
+python-dotenv>=1.0
+openai>=1.99

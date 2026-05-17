@@ -9,15 +9,32 @@ from pathlib import Path
 from typing import Any, AsyncIterator, Dict, List, Optional
 
 import uvicorn
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
+
+load_dotenv()
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from utils.PLM_explainer_service import EXPLAIN_METHODS, predict_explain as run_prediction
 from utils.deidentifier import DeidentificationError, deidentify_note
 from utils.llm_explainer import LLMGenerationError, predict_codes_with_llm
+
+# PLM stack (torch/transformers/etc.) is optional. When installed from
+# requirements-llm.txt the heavy deps are absent and /v1/predict returns 503.
+try:
+    from utils.PLM_explainer_service import (  # type: ignore
+        EXPLAIN_METHODS,
+        predict_explain as run_prediction,
+    )
+    _PLM_AVAILABLE = True
+    _PLM_IMPORT_ERROR: Optional[str] = None
+except Exception as _plm_import_exc:  # pragma: no cover - exercised only on lean installs
+    EXPLAIN_METHODS = []  # type: ignore[assignment]
+    run_prediction = None  # type: ignore[assignment]
+    _PLM_AVAILABLE = False
+    _PLM_IMPORT_ERROR = f"{type(_plm_import_exc).__name__}: {_plm_import_exc}"
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -335,7 +352,12 @@ class ApiErrorEnvelope(BaseModel):
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Warm the default model on startup so /v1/readyz reflects real readiness."""
     global _ready, _ready_reason
-    if not roberta_found:
+    if not _PLM_AVAILABLE:
+        _ready_reason = (
+            "PLM dependencies not installed (LLM-only build); /v1/predict will return 503"
+        )
+        logger.warning("Startup: %s", _ready_reason)
+    elif not roberta_found:
         _ready_reason = f"roberta-base-pm-m3-voc-hf missing from {MODELS_DIR}"
         logger.warning("Startup: %s", _ready_reason)
     elif DEFAULT_MODEL_NAME is None:
@@ -500,6 +522,15 @@ async def _unhandled_exception_handler(request: Request, exc: Exception):
 # ----- Handlers (shared by /v1 and legacy routes) -----
 
 def _do_predict_explain(body: PredictRequest) -> Dict[str, Any]:
+    if not _PLM_AVAILABLE:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "PLM dependencies are not installed in this build. "
+                "Install requirements.txt (not requirements-llm.txt) to enable /v1/predict. "
+                f"Import error: {_PLM_IMPORT_ERROR}"
+            ),
+        )
     if not roberta_found:
         raise HTTPException(
             status_code=503,
